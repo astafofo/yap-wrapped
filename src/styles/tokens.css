@@ -1,0 +1,71 @@
+/* ==========================================================================
+   YAP WRAPPED — design tokens
+   Chat-scrapbook system: warm paper, chunky ink, rounded frames, four loud
+   accent colours. Nothing sharp for the sake of being sharp.
+   ========================================================================== */
+
+:root {
+  /* Core palette */
+  --ink: #16161a;
+  --ink-2: #212127;
+  --ink-3: #2f2f37;
+  --paper: #faf7f0;
+  --paper-2: #f1ece1;
+  --paper-3: #e6dfd0;
+  --white: #fffefb;
+
+  --lime: #d9f45c;
+  --lavender: #c5b2ff;
+  --coral: #ff6b5e;
+  --cobalt: #4b5bf5;
+
+  /* Chart support colours (used sparingly, always alongside the core four) */
+  --teal: #35c4ad;
+  --amber: #ffb648;
+  --rose: #f48fb6;
+  --sky: #8cc8ff;
+  --olive: #a9c23f;
+
+  /* Semantic */
+  --muted: #615d55;
+  --muted-2: #7d786d;
+  --muted-dark: #c4bfb2;
+  --rule: rgba(22, 22, 26, 0.14);
+  --rule-strong: rgba(22, 22, 26, 0.82);
+  --rule-dark: rgba(250, 247, 240, 0.2);
+  --danger: #d92d20;
+  --success: #1c7c54;
+
+  /* Type — Syne carries the wordmark and award names; Bricolage carries headlines and numbers. */
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-accent: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-brand: 'Syne Variable', 'Syne', 'Arial Black', system-ui, sans-serif;
+  --font-serif: var(--font-accent);
+  --font-body: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular',
+    Menlo, Consolas, monospace;
+
+  /* Layout */
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --max-w: 1440px;
+  --max-w-prose: 68ch;
+  --header-h: 72px;
+
+  /* Shape — soft, rounded, friendly. */
+  --r-xs: 10px;
+  --r-sm: 16px;
+  --r-md: 24px;
+  --r-lg: 36px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Z */
+  --z-header: 40;
+  --z-overlay: 60;
+  --z-toast: 80;
+}

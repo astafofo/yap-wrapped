@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.vercel
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# Private conversation exports — never commit real chat logs
+*.json
+*.html
+*.csv
+*.txt
+!src/demo/**/*.json
+!tests/fixtures/**/*.json
+!tests/fixtures/**/*.html
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.txt
+!*.config.json
+!tsconfig*.json
+!vercel.json
+!package.json
+!package-lock.json
+!public/**/*.json
+!public/fonts/licenses/*.txt
+private-exports/
+exports/
+chats/
+*.chatlog.*
+
+# Editors & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
