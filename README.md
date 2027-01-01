@@ -91,15 +91,6 @@ tests/
   *.test.ts     unit tests
   e2e/          Playwright specs
 ```
-
-## Documentation
-
-- [ART_DIRECTION.md](ART_DIRECTION.md) — visual system, typography, motion and copy voice
-- [ANALYTICS_SPECIFICATION.md](ANALYTICS_SPECIFICATION.md) — every metric, window and edge rule
-- [PRIVACY_ARCHITECTURE.md](PRIVACY_ARCHITECTURE.md) — data flow, guarantees, threat boundaries
-- [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — milestones, verification log and known limits
-- [AGENTS.md](AGENTS.md) — contributor and coding-agent handbook
-
 ## Deployment
 
 Yap Wrapped is a static SPA and deploys to Vercel Hobby at zero cost. `vercel.json` holds the SPA rewrite (so direct links like `/results` survive a refresh), security headers and a Content-Security-Policy that mirrors the one in `index.html`.
