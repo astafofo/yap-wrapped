@@ -97,7 +97,7 @@ Before calling a change done, run the checks that cover it:
 1. `npx tsc --noEmit`
 2. `npm run lint`
 3. `npx vitest run`
-4. `npx playwright test` (19 passed, 1 skipped on mobile by design — desktop-only nav test)
+4. `npx playwright test` (20 passed, 2 skipped by design — desktop-only nav test on mobile and mobile-only 28-scene stage-fit test on desktop)
 5. `npm run build`
 6. For visual changes: capture desktop (1440 × 900) and mobile (390 × 844) screenshots of the affected pages, all Wrapped scenes for scene changes, and rendered PNGs for all share-card types/formats if the card engine changed. Check for overflow, text collisions and clipped glyphs.
 7. Update `DEVELOPMENT_STATUS.md` with what was actually verified.

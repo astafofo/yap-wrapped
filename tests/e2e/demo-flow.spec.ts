@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { generateDemoFiles } from '../../src/demo/generateDemo';
 
-function watchErrors(page: Page) {
+function watchErrors(page: Page, baseURL: string) {
+  const origin = new URL(baseURL).origin;
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   const externalRequests: string[] = [];
@@ -13,7 +14,10 @@ function watchErrors(page: Page) {
   page.on('request', (req) => {
     const url = req.url();
     if (url.startsWith('data:') || url.startsWith('blob:')) return;
-    if (!url.startsWith('http://localhost:') && !url.startsWith('http://127.0.0.1:')) externalRequests.push(url);
+    // Same-origin requests (plus Vite's dev websocket on localhost) are expected; anything else is not.
+    if (url.startsWith(origin)) return;
+    if (url.startsWith('ws://localhost:') || url.startsWith('ws://127.0.0.1:')) return;
+    externalRequests.push(url);
   });
   return { consoleErrors, pageErrors, externalRequests };
 }
@@ -38,8 +42,8 @@ async function runDemo(page: Page) {
 }
 
 test.describe('demo → wrapped → results → share', () => {
-  test('runs the whole demo journey and downloads real PNGs', async ({ page }) => {
-    const watch = watchErrors(page);
+  test('runs the whole demo journey and downloads real PNGs', async ({ page, baseURL }) => {
+    const watch = watchErrors(page, baseURL!);
     test.setTimeout(120_000);
 
     await runDemo(page);
@@ -217,5 +221,58 @@ test.describe('demo → wrapped → results → share', () => {
     // Unsupported extensions are rejected before parsing.
     await expect(page.getByText(/notes\.pdf/).first()).toBeVisible();
     await expect(page.locator('.import-issues, .file-queue').first()).toBeVisible();
+  });
+});
+
+test.describe('mobile wrapped scenes', () => {
+  test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  test.skip(({ isMobile }) => !isMobile, 'mobile-only viewport check');
+
+  test('all scenes fit the 390×844 stage without scrolling', async ({ page, baseURL }) => {
+    const watch = watchErrors(page, baseURL!);
+    test.setTimeout(180_000);
+    await runDemo(page);
+    const total = await page.locator('.wrapped-progress__seg').count();
+    const problems: string[] = [];
+
+    for (let i = 1; i <= total; i++) {
+      await page.locator('.wrapped-progress__seg').nth(i - 1).click();
+      await waitForScene(page, i);
+      await page.waitForTimeout(80);
+      const issue = await page.evaluate(() => {
+        const scene = document.querySelector('.scene');
+        if (!scene) return 'missing scene';
+        const stage = document.querySelector('.wrapped-stage')!.getBoundingClientRect();
+        if (scene.scrollHeight > scene.clientHeight + 1) {
+          return `vertical overflow (${scene.scrollHeight} > ${scene.clientHeight})`;
+        }
+        if (scene.scrollWidth > scene.clientWidth + 1) {
+          return `horizontal overflow (${scene.scrollWidth} > ${scene.clientWidth})`;
+        }
+        if (document.documentElement.scrollWidth > window.innerWidth) {
+          return `document horizontal overflow (${document.documentElement.scrollWidth} > ${window.innerWidth})`;
+        }
+        const walker = document.createTreeWalker(scene, NodeFilter.SHOW_ELEMENT);
+        let node: Node | null;
+        const limitRight = Math.min(stage.right, window.innerWidth);
+        while ((node = walker.nextNode())) {
+          const el = node as Element;
+          if (el.closest('.scene-wipes')) continue;
+          const style = getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          if (rect.bottom > stage.bottom + 1) return `element below stage: ${el.className || el.tagName}`;
+          if (rect.right > limitRight + 1) return `element past right edge: ${el.className || el.tagName}`;
+        }
+        return null;
+      });
+      if (issue) problems.push(`scene ${i}: ${issue}`);
+    }
+
+    expect(problems).toEqual([]);
+    expect(watch.externalRequests).toEqual([]);
+    expect(watch.pageErrors).toEqual([]);
+    expect(watch.consoleErrors).toEqual([]);
   });
 });

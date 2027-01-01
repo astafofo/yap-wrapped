@@ -12,6 +12,7 @@ import {
   formatDateLong,
   formatDateRange,
   formatDecimal,
+  formatDurationAxis,
   formatDurationRough,
   formatHour,
   formatInt,
@@ -20,6 +21,7 @@ import {
   formatMonthShort,
   formatPercent,
   formatTimestamp,
+  MONTHS_SHORT,
   ordinal,
   percentOf,
 } from '../lib/format';
@@ -679,6 +681,7 @@ function CallsScene({ analysis }: { analysis: AnalysisResult }) {
           <div className="calls-months">
             {callMonths.map((m, i) => {
               const metric = m.durationMs > 0 ? m.durationMs : m.count;
+              const monthIndex = Number(m.month.slice(5, 7)) - 1;
               return (
                 <div
                   key={m.month}
@@ -686,7 +689,12 @@ function CallsScene({ analysis }: { analysis: AnalysisResult }) {
                   title={`${formatMonth(m.month)}: ${m.count} ${m.count === 1 ? 'call' : 'calls'}${m.durationMs > 0 ? ` · ${formatDurationRough(m.durationMs)}` : ''}`}
                 >
                   <span className="calls-months__val">
-                    {m.durationMs > 0 ? formatDurationRough(m.durationMs) : m.count}
+                    <span className="calls-months__val-full">
+                      {m.durationMs > 0 ? formatDurationRough(m.durationMs) : m.count}
+                    </span>
+                    <span className="calls-months__val-sm">
+                      {m.durationMs > 0 ? formatDurationAxis(m.durationMs) : m.count}
+                    </span>
                   </span>
                   <span className="calls-months__track">
                     <motion.span
@@ -696,7 +704,12 @@ function CallsScene({ analysis }: { analysis: AnalysisResult }) {
                       transition={{ duration: 0.6, delay: 0.1 + Math.min(i * 0.04, 0.6), ease: [0.22, 1, 0.36, 1] }}
                     />
                   </span>
-                  <span className="calls-months__label">{formatMonthShort(m.month)}</span>
+                  <span className="calls-months__label">
+                    <span className="calls-months__label-full">{formatMonthShort(m.month)}</span>
+                    <span className="calls-months__label-sm">
+                      {MONTHS_SHORT[monthIndex] ?? formatMonthShort(m.month)}
+                    </span>
+                  </span>
                 </div>
               );
             })}
@@ -859,15 +872,19 @@ function ClockScene({ analysis }: { analysis: AnalysisResult }) {
               const len = count > 0 ? 12 + (count / max) * 84 : 4;
               const isPeak = hour === peak && count > 0;
               const isNight = hour >= 22 || hour <= 5;
+              const angle = (hour * 15 * Math.PI) / 180;
+              const sin = Math.sin(angle);
+              const cos = Math.cos(angle);
+              const outer = 108;
+              const inner = outer - len;
               return (
                 <line
                   key={hour}
                   className="clock-ray"
-                  x1="150"
-                  y1="42"
-                  x2="150"
-                  y2={42 + len}
-                  transform={`rotate(${hour * 15} 150 150)`}
+                  x1={150 + outer * sin}
+                  y1={150 - outer * cos}
+                  x2={150 + inner * sin}
+                  y2={150 - inner * cos}
                   stroke={isPeak ? 'var(--coral)' : isNight ? 'var(--lavender)' : 'var(--lime)'}
                   strokeWidth={isPeak ? 11 : 7}
                   strokeLinecap="butt"

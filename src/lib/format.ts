@@ -73,6 +73,20 @@ export function formatDurationRough(ms: number): string {
   return `${formatInt(days)} day${days === 1 ? '' : 's'}`;
 }
 
+/** Ultra-compact rounded duration for tight chart axes: "45s", "58m", "2.2h", "3d". */
+export function formatDurationAxis(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return '—';
+  const minutes = ms / 60_000;
+  if (minutes < 1) return `${Math.max(1, Math.round(ms / 1000))}s`;
+  if (minutes < 60) return `${Math.round(minutes)}m`;
+  const hours = minutes / 60;
+  if (hours < 48) {
+    const rounded = Math.round(hours * 10) / 10;
+    return `${trimZero(rounded.toFixed(1))}h`;
+  }
+  return `${formatInt(Math.round(hours / 24))}d`;
+}
+
 /** "3 hours 12 minutes" style from minutes, for the typing-time estimate. */
 export function formatMinutesRough(totalMinutes: number): string {
   if (!Number.isFinite(totalMinutes) || totalMinutes < 0) return '—';
